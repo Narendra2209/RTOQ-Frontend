@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getStatus } from './api.js';
 import Header from './components/Header.jsx';
+import MailPanel from './components/MailPanel.jsx';
 import SetupPanel from './components/SetupPanel.jsx';
 import StartScreen from './components/StartScreen.jsx';
 import Workspace from './components/Workspace.jsx';
@@ -14,7 +15,9 @@ export default function App() {
   // Branch and warehouse default to the server's settings, but only while they are blank.
   const [branch, setBranch] = useState('');
   const [warehouse, setWarehouse] = useState('');
-  const [work, setWork] = useState(null); // { file, data } once a document has been read
+  // { file, data } once a document has been read; `mail` too when it is a mail's roof
+  // report opened from "Quotes from mail", so its quote number goes next to that mail
+  const [work, setWork] = useState(null);
   const pollTimer = useRef(null);
 
   const refresh = useCallback(async () => {
@@ -55,6 +58,7 @@ export default function App() {
         <Workspace
           file={work.file}
           data={work.data}
+          mail={work.mail}
           branch={branch}
           setBranch={setBranch}
           warehouse={warehouse}
@@ -62,7 +66,10 @@ export default function App() {
           onStartOver={startOver}
         />
       ) : (
-        <StartScreen status={status} onRead={(file, data) => setWork({ file, data })} onStartOver={startOver} />
+        <>
+          <StartScreen status={status} onRead={(file, data) => setWork({ file, data })} onStartOver={startOver} />
+          <MailPanel onOpen={(file, data, mail) => setWork({ file, data, mail })} />
+        </>
       )}
     </>
   );

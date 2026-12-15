@@ -38,6 +38,20 @@ header .right{margin-left:auto;display:flex;align-items:center;gap:14px}
 #setup h3{margin:0 0 4px;font-size:14px;font-weight:600}
 #setup p{margin:0;font-size:13px;color:var(--mute);max-width:46ch}
 #setup .actions{margin-top:9px;display:flex;gap:8px}
+#setup .mailsetup{margin-top:18px;padding-top:16px;border-top:1px solid var(--rule)}
+#setup .signinsetup{flex:1 1 380px;max-width:520px}
+#setup .signinsetup p{max-width:none}
+#setup p.bad{color:var(--flag);margin-top:8px}
+#setup .checks{list-style:none;margin:10px 0 0;padding:0;font-size:13px}
+#setup .checks li{border-left:3px solid var(--rule);padding:3px 0 3px 9px;margin-bottom:4px;color:var(--mute)}
+#setup .checks li b{font-weight:600;color:var(--ink)}
+#setup .checks li.ok{border-left-color:var(--ok)}
+#setup .checks li.ok b{color:var(--ok)}
+#setup .checks li.bad{border-left-color:var(--flag)}
+#setup .checks li.bad b{color:var(--flag)}
+#setup .checks li.unsure{border-left-color:var(--warn)}
+#setup .checks li.unsure b{color:var(--warn)}
+#setup p.redirect{flex-basis:100%;max-width:90ch}
 
 /* ---- buttons ---- */
 .btn{
@@ -68,6 +82,44 @@ header .right{margin-left:auto;display:flex;align-items:center;gap:14px}
   padding:12px 14px;font-size:14px;
 }
 #start .warn ul{margin:6px 0 0;padding-left:18px}
+
+/* ---- quotes from mail ---- */
+#start:has(+ #mail){padding-bottom:36px}
+#mail{max-width:960px;margin:0 auto;padding:0 24px 60px}
+#mail h2{font-size:17px;font-weight:600;margin:0 0 6px}
+#mail .conn{margin:0;font-size:14px}
+#mail .conn.bad{color:var(--flag)}
+#mail .sub{margin:2px 0 0 15px;color:var(--faint);font-size:12.5px}
+#mail .empty{margin:14px 0 0;color:var(--mute);font-size:13.5px}
+#mail .signin{margin:10px 0 0;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13.5px;color:var(--mute)}
+#mail .signin .btn{min-width:170px;text-align:center}
+#mail .signin .linkish{color:var(--accent);font-size:13.5px}
+#mail .signin .linkish:hover{color:var(--accent-dk)}
+#mail .conn + .conn{margin-top:3px}
+#mail .msg{margin:10px 0 12px}
+a.btn{display:inline-block;text-decoration:none;color:inherit}
+a.btn.primary{color:#fff}
+#mail table{width:100%;margin-top:14px;border-collapse:collapse;background:var(--surface);border:1px solid var(--hair);font-size:13.5px}
+#mail th{text-align:left;font-weight:500;font-size:12.5px;color:var(--mute);padding:8px 12px;border-bottom:1px solid var(--rule)}
+#mail td{padding:9px 12px;border-bottom:1px solid var(--hair);vertical-align:top}
+#mail td.when{white-space:nowrap;color:var(--mute);width:1%}
+#mail .small{color:var(--faint);font-size:12.5px;margin-top:2px;overflow-wrap:anywhere}
+#mail .res{border-left:3px solid var(--rule);padding-left:10px}
+#mail .res b{font-weight:600}
+#mail .res.ok{border-left-color:var(--ok)}
+#mail .res.ok b{color:var(--ok)}
+#mail .res.bad{border-left-color:var(--flag)}
+#mail .res.bad b{color:var(--flag)}
+#mail .res.wait{border-left-color:var(--warn)}
+#mail .res.wait b{color:var(--warn)}
+#mail .res.quiet b{font-weight:500;color:var(--mute)}
+#mail .subj{font-weight:500}
+#mail .small a{color:var(--accent);text-underline-offset:2px}
+#mail th.quote,#mail td.quote{width:34%}
+#mail .res .qn{font-size:18px;font-weight:700;letter-spacing:-.01em;color:var(--ok);line-height:1.2}
+#mail .res .make{margin-top:8px}
+#mail .res .make .spin{border-color:#ffffff60;border-top-color:#fff}
+.frommail{font-size:13.5px;color:var(--mute);margin:0 0 14px;border-left:3px solid var(--accent);padding-left:10px}
 
 /* ---- working layout ---- */
 #work{display:none;height:calc(100vh - 52px)}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { createQuote, fitLine } from '../api.js';
+import { createQuote, fitLine, markMailQuoted } from '../api.js';
 import { newKey, withPickedCode } from '../utils.js';
 import CustomerPicker from './CustomerPicker.jsx';
 import DocumentViewer from './DocumentViewer.jsx';
@@ -12,7 +12,9 @@ const toScreenLine = l => ({ ...l, uom: l.uom || l.unit || '', unit_price: '', _
 // A document can give a number (a PO number) or a list where text is expected; show it as text.
 const asText = v => (v ? String(v) : '');
 
-export default function Workspace({ file, data, branch, setBranch, warehouse, setWarehouse, onStartOver }) {
+// `mail`: { id, subject, from } when this is a mail's roof report opened from "Quotes from
+// mail"; the quote made here then goes next to that mail.
+export default function Workspace({ file, data, mail, branch, setBranch, warehouse, setWarehouse, onStartOver }) {
   const [lines, setLines] = useState(() => (data.lines || []).map(toScreenLine));
   const [customer, setCustomer] = useState(null);
   const [custText, setCustText] = useState(asText(data.customer));
@@ -76,7 +78,22 @@ export default function Workspace({ file, data, branch, setBranch, warehouse, se
         })),
       };
       const result = await createQuote(body);
-      setNotice({ result });
+      let mailNote = '';
+      if (mail) {
+        try {
+          await markMailQuoted(mail.id, {
+            order_nbr: result.order_nbr,
+            order_type: result.order_type,
+            total: result.total,
+            rows: (result.lines || []).length,
+            customer: `${customer.id} (${customer.name || ''})`,
+          });
+          mailNote = `Shown next to the mail "${mail.subject || '(no subject)'}" under Quotes from mail.`;
+        } catch (err) {
+          mailNote = `The quote was made, but could not be put next to its mail: ${err.message}`;
+        }
+      }
+      setNotice({ result, mailNote });
       setCreated(true); // one document, one quote: "Do another one" starts over
     } catch (err) {
       setNotice({ text: (err.backendDown ? '' : 'MYOB would not take it: ') + err.message });
@@ -91,6 +108,12 @@ export default function Workspace({ file, data, branch, setBranch, warehouse, se
 
       <div id="panel">
         <div className="head">
+          {mail && (
+            <div className="frommail">
+              Roof report from the mail <b>{mail.subject || '(no subject)'}</b>
+              {mail.from ? <> from {mail.from}</> : null}
+            </div>
+          )}
           <div className="fields">
             <div className="field wide">
               <label htmlFor="cust">Customer in MYOB</label>
@@ -128,7 +151,7 @@ export default function Workspace({ file, data, branch, setBranch, warehouse, se
 
         <div id="msgs" ref={msgsRef}>
           {notice?.text && <div className={'msg' + (notice.good ? ' good' : '')}>{notice.text}</div>}
-          {notice?.result && <QuoteDone result={notice.result} onStartOver={onStartOver} />}
+          {notice?.result && <QuoteDone result={notice.result} note={notice.mailNote} onStartOver={onStartOver} />}
         </div>
 
         <div className="lines">

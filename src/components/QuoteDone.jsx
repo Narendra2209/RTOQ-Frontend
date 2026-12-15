@@ -1,7 +1,8 @@
 import { fmt } from '../utils.js';
 
-// What MYOB sent back for the quote it created.
-export default function QuoteDone({ result, onStartOver }) {
+// What MYOB sent back for the quote it created. `note`: where it went in "Quotes from
+// mail", when the document was a mail's roof report.
+export default function QuoteDone({ result, note, onStartOver }) {
   return (
     <div className="done">
       <div className="label">Quote created in MYOB</div>
@@ -9,6 +10,7 @@ export default function QuoteDone({ result, onStartOver }) {
       <div className="summary">
         {result.status || ''}{result.total != null ? ' · total ' + fmt(result.total) : ''}
       </div>
+      {note && <div className="summary">{note}</div>}
       <table>
         <thead>
           <tr><th>Item</th><th>Qty</th><th>Price</th><th>Amount</th></tr>

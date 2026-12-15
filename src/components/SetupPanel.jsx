@@ -1,5 +1,59 @@
 import { useState } from 'react';
-import { syncItems, testConnection } from '../api.js';
+import { checkSignin, syncItems, testConnection } from '../api.js';
+
+const MARK = { true: '✓', false: '✗', null: '?' };
+
+// The Google / Microsoft sign-in for "Quotes from mail": which settings are in the
+// backend's .env, and a Check that asks Google or Microsoft whether they are right.
+// The backend reads .env again when it is saved, so no restart is needed.
+function SignInSetup({ id, setup: before, onRefresh }) {
+  const [checking, setChecking] = useState(false);
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState('');
+  // what the last Check found in .env, newer than the page's last status
+  const setup = result ? { ...before, ...result, connected: before.connected } : before;
+
+  async function check() {
+    setChecking(true);
+    setError('');
+    try {
+      setResult(await checkSignin(id));
+    } catch (err) {
+      setResult(null);
+      setError('Server not reachable: ' + err.message);
+    }
+    setChecking(false);
+    onRefresh();
+  }
+
+  const have = [
+    `${setup.id_key}: ${setup.id_set ? 'filled in' : 'empty'}`,
+    `${setup.secret_key}: ${setup.secret_set ? 'filled in' : 'empty'}`,
+    setup.tenant_key ? `${setup.tenant_key}: ${setup.tenant}` : '',
+  ].filter(Boolean);
+
+  return (
+    <div className="signinsetup">
+      <h3>{setup.name} sign-in {setup.connected ? '· connected' : ''}</h3>
+      <p>{have.join(' · ')}</p>
+      <div className="actions">
+        <button className="btn" onClick={check} disabled={checking}>
+          {checking ? 'Checking' : `Check ${setup.name} settings`}
+        </button>
+      </div>
+      {error && <p className="bad">{error}</p>}
+      {result && (
+        <ul className="checks">
+          {result.checks.map(c => (
+            <li key={c.item} className={c.ok === true ? 'ok' : c.ok === false ? 'bad' : 'unsure'}>
+              <b>{MARK[c.ok]} {c.item}</b> {c.text}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
 
 export default function SetupPanel({ open, status, onRefresh }) {
   const [testing, setTesting] = useState(false);
@@ -62,6 +116,18 @@ export default function SetupPanel({ open, status, onRefresh }) {
           </div>
         </div>
       </div>
+      {status?.signin && (
+        <div className="grid mailsetup">
+          {Object.entries(status.signin).map(([id, setup]) => (
+            <SignInSetup key={id} id={id} setup={setup} onRefresh={onRefresh} />
+          ))}
+          <p className="redirect">
+            Redirect URI for both, in Google Cloud Console and the Azure app registration
+            (platform "Web"): <b>{window.location.origin}</b>. The backend reads its .env again
+            when it is saved: no restart needed after filling these in.
+          </p>
+        </div>
+      )}
     </div>
   );
 }
